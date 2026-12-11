@@ -1,0 +1,261 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mf.z.hussein.pal@gmail.com';
+    }
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validators
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'brandName', 'brandTagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
+          'isCurrentMonthFull', 'scarcityTitle', 'scarcitySubtitle', 'waitlistMonthLabel',
+          'phone', 'whatsapp', 'serviceAreas', 'depositAmountEgp', 'enabledGateways', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brandName', 'brandTagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
+          'isCurrentMonthFull', 'scarcityTitle', 'scarcitySubtitle', 'waitlistMonthLabel',
+          'phone', 'whatsapp', 'whatsappTemplate', 'email', 'serviceAreas',
+          'facebookUrl', 'instagramUrl', 'tiktokUrl', 'youtubeUrl',
+          'depositAmountEgp', 'enabledGateways', 'instapayHandle', 'vodafoneCashNumber',
+          'fawryMerchantCode', 'paymobIframeUrl', 'updatedAt'
+        ])
+        && data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 80
+        && data.brandTagline is string && data.brandTagline.size() >= 2 && data.brandTagline.size() <= 160
+        && data.heroTitle is string && data.heroTitle.size() >= 4 && data.heroTitle.size() <= 160
+        && data.heroSubtitle is string && data.heroSubtitle.size() >= 4 && data.heroSubtitle.size() <= 400
+        && data.heroImageUrl is string && data.heroImageUrl.size() >= 5 && data.heroImageUrl.size() <= 300
+        && data.isCurrentMonthFull is bool
+        && data.scarcityTitle is string && data.scarcityTitle.size() >= 2 && data.scarcityTitle.size() <= 160
+        && data.scarcitySubtitle is string && data.scarcitySubtitle.size() >= 2 && data.scarcitySubtitle.size() <= 240
+        && data.waitlistMonthLabel is string && data.waitlistMonthLabel.size() >= 2 && data.waitlistMonthLabel.size() <= 80
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 24
+        && data.whatsapp is string && data.whatsapp.size() >= 6 && data.whatsapp.size() <= 24
+        && data.serviceAreas is string && data.serviceAreas.size() >= 2 && data.serviceAreas.size() <= 200
+        && (!('whatsappTemplate' in data) || (data.whatsappTemplate is string && data.whatsappTemplate.size() <= 600))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 250))
+        && (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 250))
+        && (!('tiktokUrl' in data) || (data.tiktokUrl is string && data.tiktokUrl.size() <= 250))
+        && (!('youtubeUrl' in data) || (data.youtubeUrl is string && data.youtubeUrl.size() <= 250))
+        && data.depositAmountEgp is number && data.depositAmountEgp >= 0 && data.depositAmountEgp <= 50000
+        && data.enabledGateways is list && data.enabledGateways.size() <= 6
+        && (data.enabledGateways.size() == 0 || data.enabledGateways[0] is string)
+        && (!('instapayHandle' in data) || (data.instapayHandle is string && data.instapayHandle.size() <= 100))
+        && (!('vodafoneCashNumber' in data) || (data.vodafoneCashNumber is string && data.vodafoneCashNumber.size() <= 24))
+        && (!('fawryMerchantCode' in data) || (data.fawryMerchantCode is string && data.fawryMerchantCode.size() <= 60))
+        && (!('paymobIframeUrl' in data) || (data.paymobIframeUrl is string && data.paymobIframeUrl.size() <= 250))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'title', 'subtitle', 'segment', 'priceMin', 'priceMax', 'depositAmount',
+          'durationLabel', 'features', 'imageUrl', 'isFeatured', 'isActive', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'subtitle', 'segment', 'priceMin', 'priceMax', 'depositAmount',
+          'durationLabel', 'features', 'imageUrl', 'isFeatured', 'isActive', 'sortOrder', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.subtitle is string && data.subtitle.size() >= 2 && data.subtitle.size() <= 200
+        && data.segment in ['B2B', 'B2C', 'CHASSIS', 'DEMO']
+        && data.priceMin is number && data.priceMin >= 0 && data.priceMin <= 500000
+        && data.priceMax is number && data.priceMax >= data.priceMin && data.priceMax <= 500000
+        && data.depositAmount is number && data.depositAmount >= 0 && data.depositAmount <= 50000
+        && data.durationLabel is string && data.durationLabel.size() >= 2 && data.durationLabel.size() <= 60
+        && data.features is list && data.features.size() <= 10
+        && (data.features.size() == 0 || data.features[0] is string)
+        && data.imageUrl is string && data.imageUrl.size() >= 5 && data.imageUrl.size() <= 300
+        && data.isFeatured is bool
+        && data.isActive is bool
+        && data.sortOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'carModel', 'durationHours', 'metalGaugeUm',
+          'summary', 'imageUrl', 'isActive', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'carModel', 'durationHours', 'metalGaugeUm',
+          'summary', 'imageUrl', 'isActive', 'sortOrder', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.category in ['classic', 'modern', 'chassis', 'equipment']
+        && data.carModel is string && data.carModel.size() >= 2 && data.carModel.size() <= 100
+        && data.durationHours is string && data.durationHours.size() >= 1 && data.durationHours.size() <= 40
+        && data.metalGaugeUm is string && data.metalGaugeUm.size() >= 1 && data.metalGaugeUm.size() <= 40
+        && data.summary is string && data.summary.size() >= 4 && data.summary.size() <= 300
+        && data.imageUrl is string && data.imageUrl.size() >= 5 && data.imageUrl.size() <= 300
+        && data.isActive is bool
+        && data.sortOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'referenceCode', 'customerName', 'phone', 'clientType', 'vehicleModel',
+          'area', 'serviceId', 'serviceTitle', 'preferredWindow', 'status',
+          'paymentMethod', 'paymentStatus', 'depositAmountEgp', 'quotedPriceEgp',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceCode', 'customerName', 'phone', 'clientType', 'vehicleModel',
+          'area', 'serviceId', 'serviceTitle', 'preferredWindow', 'notes', 'status',
+          'paymentMethod', 'paymentStatus', 'paymentReference', 'depositAmountEgp',
+          'quotedPriceEgp', 'loyaltyStampCount', 'createdAt', 'updatedAt'
+        ])
+        && data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 30
+        && data.referenceCode.matches('^[A-Z0-9\\-]+$')
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 24
+        && data.clientType in ['B2B', 'B2C']
+        && data.vehicleModel is string && data.vehicleModel.size() >= 2 && data.vehicleModel.size() <= 120
+        && data.area is string && data.area.size() >= 2 && data.area.size() <= 100
+        && data.serviceId is string && data.serviceId.size() >= 1 && data.serviceId.size() <= 100
+        && data.serviceTitle is string && data.serviceTitle.size() >= 2 && data.serviceTitle.size() <= 120
+        && data.preferredWindow is string && data.preferredWindow.size() >= 2 && data.preferredWindow.size() <= 80
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.status in ['waitlist', 'confirmed', 'in_progress', 'completed', 'cancelled']
+        && data.paymentMethod in ['instapay', 'vodafone_cash', 'fawry', 'card', 'cash_on_site']
+        && data.paymentStatus in ['unpaid', 'pending_verification', 'deposit_paid', 'paid_full']
+        && (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 120))
+        && data.depositAmountEgp is number && data.depositAmountEgp >= 0 && data.depositAmountEgp <= 50000
+        && data.quotedPriceEgp is number && data.quotedPriceEgp >= 0 && data.quotedPriceEgp <= 500000
+        && (!('loyaltyStampCount' in data) || (data.loyaltyStampCount is number && data.loyaltyStampCount >= 0 && data.loyaltyStampCount <= 10))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminSettings(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'capitalMinEgp', 'capitalMaxEgp', 'directCostPerCarEgp', 'targetMonthlyCars',
+          'paymobMerchantId', 'paymobIntegrationId', 'fawryMerchantId',
+          'stripePublishableKey', 'webhookCallbackUrl', 'launchChecklist', 'updatedAt'
+        ])
+        && (!('capitalMinEgp' in data) || data.capitalMinEgp is number)
+        && (!('capitalMaxEgp' in data) || data.capitalMaxEgp is number)
+        && (!('directCostPerCarEgp' in data) || data.directCostPerCarEgp is number)
+        && (!('targetMonthlyCars' in data) || data.targetMonthlyCars is number)
+        && (!('paymobMerchantId' in data) || (data.paymobMerchantId is string && data.paymobMerchantId.size() <= 100))
+        && (!('paymobIntegrationId' in data) || (data.paymobIntegrationId is string && data.paymobIntegrationId.size() <= 100))
+        && (!('fawryMerchantId' in data) || (data.fawryMerchantId is string && data.fawryMerchantId.size() <= 100))
+        && (!('stripePublishableKey' in data) || (data.stripePublishableKey is string && data.stripePublishableKey.size() <= 160))
+        && (!('webhookCallbackUrl' in data) || (data.webhookCallbackUrl is string && data.webhookCallbackUrl.size() <= 250))
+        && (!('launchChecklist' in data) || (data.launchChecklist is list && data.launchChecklist.size() <= 12))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAiCampaign(data) {
+      return data.keys().hasAll(['toolType', 'title', 'promptSummary', 'outputText', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['toolType', 'title', 'promptSummary', 'outputText', 'channel', 'createdBy', 'createdAt'])
+        && data.toolType in ['marketing', 'pricing', 'content', 'sales']
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.promptSummary is string && data.promptSummary.size() >= 2 && data.promptSummary.size() <= 300
+        && data.outputText is string && data.outputText.size() >= 2 && data.outputText.size() <= 8000
+        && (!('channel' in data) || (data.channel is string && data.channel.size() <= 60))
+        && data.createdBy is string && data.createdBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 140
+        && data.role in ['super_admin', 'operator']
+        && data.addedBy is string && data.addedBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    // 4. Collection Rules
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    match /site_config/{configId} {
+      allow get: if isValidId(configId);
+      allow create, update: if isValidId(configId) && isAdmin() && isValidSiteConfig(incoming());
+      allow delete: if false;
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create, update: if isValidId(serviceId) && isAdmin() && isValidService(incoming());
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming());
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().createdAt == request.time
+        && (
+          isAdmin() || (
+            incoming().status == 'waitlist'
+            && incoming().paymentStatus in ['unpaid', 'pending_verification']
+          )
+        );
+      allow update: if isValidId(bookingId)
+        && isAdmin()
+        && isValidBooking(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'paymentStatus', 'paymentMethod', 'paymentReference',
+          'depositAmountEgp', 'quotedPriceEgp', 'loyaltyStampCount', 'preferredWindow', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    match /admin_settings/{settingId} {
+      allow get: if isValidId(settingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidAdminSettings(incoming());
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /ai_campaigns/{campaignId} {
+      allow get: if isValidId(campaignId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(campaignId) && isAdmin() && isValidAiCampaign(incoming());
+      allow delete: if isValidId(campaignId) && isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming());
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}

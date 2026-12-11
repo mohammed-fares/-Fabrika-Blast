@@ -1,0 +1,6 @@
+{
+  "name": "فابريكا بلاست | Fabrika Blast",
+  "description": "المنصة الإلكترونية ولوحة التحكم الشاملة لمشروع فابريكا بلاست — إعادة السيارة للصاج الأصلي بالسفع الرطب في 3 ساعات بدون صنفرة أو تجريح.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Publicly readable platform branding, hero content, scarcity status, social links, WhatsApp, and public checkout configuration.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "brandTagline": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "heroTitle": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "heroImageUrl": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "isCurrentMonthFull": { "type": "boolean" },
+        "scarcityTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "scarcitySubtitle": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "waitlistMonthLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "whatsapp": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "whatsappTemplate": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "serviceAreas": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "facebookUrl": { "type": "string", "maxLength": 250 },
+        "instagramUrl": { "type": "string", "maxLength": 250 },
+        "tiktokUrl": { "type": "string", "maxLength": 250 },
+        "youtubeUrl": { "type": "string", "maxLength": 250 },
+        "depositAmountEgp": { "type": "number" },
+        "enabledGateways": { "type": "array" },
+        "instapayHandle": { "type": "string", "maxLength": 100 },
+        "vodafoneCashNumber": { "type": "string", "maxLength": 24 },
+        "fawryMerchantCode": { "type": "string", "maxLength": 60 },
+        "paymobIframeUrl": { "type": "string", "maxLength": 250 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "brandTagline",
+        "heroTitle",
+        "heroSubtitle",
+        "heroImageUrl",
+        "isCurrentMonthFull",
+        "scarcityTitle",
+        "scarcitySubtitle",
+        "waitlistMonthLabel",
+        "phone",
+        "whatsapp",
+        "serviceAreas",
+        "depositAmountEgp",
+        "enabledGateways",
+        "updatedAt"
+      ]
+    },
+    "ServicePackage": {
+      "title": "ServicePackage",
+      "description": "Service tier and pricing package offered by Fabrika Blast.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subtitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "segment": { "type": "string", "enum": ["B2B", "B2C", "CHASSIS", "DEMO"] },
+        "priceMin": { "type": "number" },
+        "priceMax": { "type": "number" },
+        "depositAmount": { "type": "number" },
+        "durationLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "features": { "type": "array" },
+        "imageUrl": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "isFeatured": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "segment",
+        "priceMin",
+        "priceMax",
+        "depositAmount",
+        "durationLabel",
+        "features",
+        "imageUrl",
+        "isFeatured",
+        "isActive",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Portfolio showcase item showing bare-metal restoration, equipment, or process.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["classic", "modern", "chassis", "equipment"] },
+        "carModel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "durationHours": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "metalGaugeUm": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "summary": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "imageUrl": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "carModel",
+        "durationHours",
+        "metalGaugeUm",
+        "summary",
+        "imageUrl",
+        "isActive",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer or workshop reservation and VIP waitlist entry containing PII.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 30, "pattern": "^[A-Z0-9\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "clientType": { "type": "string", "enum": ["B2B", "B2C"] },
+        "vehicleModel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "serviceTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "preferredWindow": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["waitlist", "confirmed", "in_progress", "completed", "cancelled"] },
+        "paymentMethod": { "type": "string", "enum": ["instapay", "vodafone_cash", "fawry", "card", "cash_on_site"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "pending_verification", "deposit_paid", "paid_full"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "depositAmountEgp": { "type": "number" },
+        "quotedPriceEgp": { "type": "number" },
+        "loyaltyStampCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "customerName",
+        "phone",
+        "clientType",
+        "vehicleModel",
+        "area",
+        "serviceId",
+        "serviceTitle",
+        "preferredWindow",
+        "status",
+        "paymentMethod",
+        "paymentStatus",
+        "depositAmountEgp",
+        "quotedPriceEgp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Admin-only private operational settings, payment gateway notes, launch plan, and unit economics.",
+      "type": "object",
+      "properties": {
+        "capitalMinEgp": { "type": "number" },
+        "capitalMaxEgp": { "type": "number" },
+        "directCostPerCarEgp": { "type": "number" },
+        "targetMonthlyCars": { "type": "number" },
+        "paymobMerchantId": { "type": "string", "maxLength": 100 },
+        "paymobIntegrationId": { "type": "string", "maxLength": 100 },
+        "fawryMerchantId": { "type": "string", "maxLength": 100 },
+        "stripePublishableKey": { "type": "string", "maxLength": 160 },
+        "webhookCallbackUrl": { "type": "string", "maxLength": 250 },
+        "launchChecklist": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
+    "AiCampaign": {
+      "title": "AiCampaign",
+      "description": "AI-generated marketing copy, pricing strategy, or WhatsApp sales script saved by admin.",
+      "type": "object",
+      "properties": {
+        "toolType": { "type": "string", "enum": ["marketing", "pricing", "content", "sales"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "promptSummary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "outputText": { "type": "string", "minLength": 2, "maxLength": 8000 },
+        "channel": { "type": "string", "maxLength": 60 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["toolType", "title", "promptSummary", "outputText", "createdBy", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin operator record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "role": { "type": "string", "enum": ["super_admin", "operator"] },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public site configuration document (main)."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServicePackage" },
+      "description": "Service packages and pricing tiers."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Restoration portfolio and mobile unit gallery."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer bookings and VIP waitlist queue (admin-only read/update/delete, strict validated create)."
+    },
+    "/admin_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminSettings" },
+      "description": "Admin-only private operational and payment gateway configuration."
+    },
+    "/ai_campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/AiCampaign" },
+      "description": "Admin-only saved AI marketing, operations, and sales outputs."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin user documents."
+    }
+  }
+}
